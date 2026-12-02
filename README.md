@@ -1,6 +1,6 @@
 # Grabador MP4
 
-Extensión de Chrome de uso interno de Dipesa. Graba una pestaña, una ventana o la pantalla completa a un archivo MP4 (vídeo H.264, audio AAC) con la resolución real de lo que se graba. Al parar, enseña una vista previa y tú decides dónde guardarlo con «Guardar como» o si lo descartas. Funciona en Windows y macOS, con Chrome 126 o posterior.
+Extensión de Chrome de uso personal. Graba una pestaña, una ventana o la pantalla completa a un archivo MP4 (vídeo H.264, audio AAC) con la resolución real de lo que se graba. Al parar, enseña una vista previa y tú decides dónde guardarlo con «Guardar como» o si lo descartas. Funciona en Windows y macOS, con Chrome 126 o posterior.
 
 ## Instalación
 
