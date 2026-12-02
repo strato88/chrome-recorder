@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grabador MP4</title>
+  <link rel="stylesheet" href="../comun/estilo.css">
+  <style>
+    main { max-width: 34rem; margin: 4rem auto; padding: 0 1.5rem; display: grid; gap: 1.25rem; }
+    h1 { font-size: 1.4rem; margin: 0; }
+  </style>
+  <script type="module" src="permiso.js"></script>
+</head>
+<body>
+  <main>
+    <h1 data-i18n="permisoTitulo"></h1>
+    <p data-i18n="permisoTexto"></p>
+    <button id="pedir" type="button" class="btn btn-grabar" data-i18n="permisoBoton"></button>
+    <p id="resultado" class="aviso" role="status" hidden></p>
+  </main>
+</body>
+</html>

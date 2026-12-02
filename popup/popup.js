@@ -35,6 +35,7 @@ function normalizarConfig(c) {
   return {
     fuente: FUENTES.includes(c?.fuente) ? c.fuente : d.fuente,
     audio: typeof c?.audio === 'boolean' ? c.audio : d.audio,
+    microfono: typeof c?.microfono === 'boolean' ? c.microfono : d.microfono,
     calidad: CALIDADES.includes(c?.calidad) ? c.calidad : d.calidad,
     fps: FPS.includes(c?.fps) ? c.fps : d.fps,
   };
@@ -44,6 +45,7 @@ function leerFormulario() {
   return normalizarConfig({
     fuente: $('fuente').value,
     audio: $('audio').value === 'si',
+    microfono: $('microfono').value === 'si',
     calidad: $('calidad').value,
     fps: Number($('fps').value),
   });
@@ -52,13 +54,15 @@ function leerFormulario() {
 function pintarFormulario(config) {
   $('fuente').value = config.fuente;
   $('audio').value = config.audio ? 'si' : 'no';
+  $('microfono').value = config.microfono ? 'si' : 'no';
   $('calidad').value = config.calidad;
   $('fps').value = String(config.fps);
 }
 
 // Con la pantalla en píxeles físicos y el mismo tope que aplicará la grabadora (§4.1).
 function pintarEstimacion() {
-  const { calidad, fps, audio } = leerFormulario();
+  const { calidad, fps, audio: audioFuente, microfono } = leerFormulario();
+  const audio = audioFuente || microfono;
   const { ancho, alto } = tamanoConTope(Math.round(screen.width * devicePixelRatio), Math.round(screen.height * devicePixelRatio));
   const peso = formatoPeso(bytesPorMinuto(ancho, alto, fps, calidad, audio));
   $('estimacion').textContent = texto('popupEstimacion', peso, `${ancho}×${alto}`);
@@ -220,10 +224,25 @@ function pintar(estado) {
 // Acciones
 // ---------------------------------------------------------------------------
 
+// ¿Ya tiene la extensión permiso de micrófono? El offscreen no puede pedirlo.
+async function microfonoPermitido() {
+  try {
+    return (await navigator.permissions.query({ name: 'microphone' })).state === 'granted';
+  } catch {
+    return false;
+  }
+}
+
 async function grabar() {
   const boton = $('grabar');
   boton.disabled = true; // un segundo clic no lanza otra grabación
   try {
+    // Con micrófono y sin permiso: se abre la página que lo pide; luego se vuelve a Grabar.
+    if (leerFormulario().microfono && !(await microfonoPermitido())) {
+      await chrome.tabs.create({ url: chrome.runtime.getURL('permiso/permiso.html') });
+      window.close();
+      return;
+    }
     const [pestana] = await chrome.tabs.query({ active: true, currentWindow: true });
     await enviar(AL_ORQUESTADOR.iniciar, {
       config: leerFormulario(),
@@ -278,7 +297,7 @@ async function iniciar() {
   pintarFormulario(normalizarConfig(config));
   pintarEstimacion();
 
-  for (const id of ['fuente', 'audio', 'calidad', 'fps']) $(id).addEventListener('change', alCambiarFormulario);
+  for (const id of ['fuente', 'audio', 'microfono', 'calidad', 'fps']) $(id).addEventListener('change', alCambiarFormulario);
   $('grabar').addEventListener('click', grabar);
   $('pausar').addEventListener('click', () => orden(vista.estado?.fase === 'en_pausa' ? 'reanudar' : 'pausar', 'pausar'));
   $('detener').addEventListener('click', () => orden('detener', 'detener'));

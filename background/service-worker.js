@@ -44,6 +44,7 @@ function normalizarConfig(c) {
   return {
     fuente: FUENTES.includes(c?.fuente) ? c.fuente : d.fuente,
     audio: typeof c?.audio === 'boolean' ? c.audio : d.audio,
+    microfono: typeof c?.microfono === 'boolean' ? c.microfono : d.microfono,
     calidad: Object.hasOwn(FACTORES, c?.calidad ?? '') ? c.calidad : d.calidad,
     fps: FPS.includes(c?.fps) ? c.fps : d.fps,
   };
@@ -185,8 +186,8 @@ async function abrirGrabadora(estado) {
     await cerrarDocumento(); // restos de una grabación anterior
     await chrome.offscreen.createDocument({
       url: URL_GRABADORA,
-      reasons: ['DISPLAY_MEDIA'],
-      justification: 'Abrir el selector de Chrome y grabar lo que elija el usuario',
+      reasons: ['DISPLAY_MEDIA', 'USER_MEDIA'],
+      justification: 'Abrir el selector de Chrome y grabar lo que elija el usuario, con el micrófono si se pide',
     });
     // El offscreen no tiene chrome.runtime.getPlatformInfo: se le pasa el sistema.
     const { os: plataforma } = await chrome.runtime.getPlatformInfo();

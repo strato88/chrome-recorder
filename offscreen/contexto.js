@@ -24,6 +24,9 @@ export function contexto(m) {
     tituloPestana: String(m.tituloPestana ?? ''),
     stream: null,
     pista: null,
+    mic: null, // stream del micrófono, si se pidió y se pudo abrir
+    ctx: null, // AudioContext de la mezcla fuente + micrófono
+    grabable: null, // lo que graba el MediaRecorder (la captura o la mezcla)
     recorder: null,
     mime: null,
     ancho: 0,
@@ -78,7 +81,13 @@ export function liberar(g = actual) {
   g.vigilante = null;
   soltar(g.recorder);
   for (const pista of g.stream?.getTracks() ?? []) pista.stop();
+  for (const pista of g.mic?.getTracks() ?? []) pista.stop();
+  for (const pista of g.grabable?.getAudioTracks() ?? []) pista.stop();
+  g.ctx?.close().catch(registrar('cerrar el AudioContext'));
   g.stream = null;
+  g.mic = null;
+  g.ctx = null;
+  g.grabable = null;
   g.pista = null;
   g.recorder = null;
 }

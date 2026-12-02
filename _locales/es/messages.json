@@ -208,7 +208,7 @@
     "message": "Casi no queda espacio en el disco: la grabación se parará enseguida"
   },
   "avisoQuedan5Min": {
-    "message": "Quedan 5 minutos: la grabación se parará a la hora"
+    "message": "Quedan 5 minutos: la grabación se parará a las dos horas"
   },
   "vistaTituloPagina": {
     "message": "Vista previa · Grabador MP4"
@@ -316,9 +316,42 @@
     "message": "La grabación se cortó por un fallo: aquí está lo grabado hasta entonces"
   },
   "vistaFinLimite": {
-    "message": "La grabación se paró sola al llegar a una hora"
+    "message": "La grabación se paró sola al llegar a dos horas"
   },
   "vistaYaAbierta": {
     "message": "Esta grabación ya está abierta en otra pestaña"
+  },
+  "popupMicrofono": {
+    "message": "Micrófono"
+  },
+  "popupMicrofonoNo": {
+    "message": "No"
+  },
+  "popupMicrofonoSi": {
+    "message": "Grabar mi voz"
+  },
+  "avisoSinMicrofono": {
+    "message": "Grabando sin tu voz: no se ha podido abrir el micrófono"
+  },
+  "vistaAvisoSinMicrofono": {
+    "message": "Grabación sin tu voz: no se pudo abrir el micrófono"
+  },
+  "superSinMicrofono": {
+    "message": "Sin micrófono"
+  },
+  "permisoTitulo": {
+    "message": "Grabador MP4 · Micrófono"
+  },
+  "permisoTexto": {
+    "message": "Para grabar tu voz, Chrome tiene que darle permiso de micrófono a la extensión. Solo hace falta una vez."
+  },
+  "permisoBoton": {
+    "message": "Dar permiso al micrófono"
+  },
+  "permisoOk": {
+    "message": "Listo. Cierra esta pestaña, vuelve a la llamada y pulsa Grabar otra vez."
+  },
+  "permisoNo": {
+    "message": "Chrome no ha dado el permiso. Haz clic en el icono del candado o de ajustes junto a la dirección de esta página, permite el micrófono y vuelve a probar."
   }
 }

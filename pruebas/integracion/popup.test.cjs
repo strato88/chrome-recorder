@@ -41,6 +41,7 @@ test('estado inicial: valores por defecto y peso estimado por minuto', T, async 
   const page = await abrirPopup();
   assert.equal(await page.inputValue('#fuente'), 'browser');
   assert.equal(await page.inputValue('#audio'), 'si');
+  assert.equal(await page.inputValue('#microfono'), 'si');
   assert.equal(await page.inputValue('#calidad'), 'normal');
   assert.equal(await page.inputValue('#fps'), '30');
   assert.match(await page.textContent('#estimacion'), /≈ \d+ MB por minuto a \d+×\d+/);
@@ -54,27 +55,30 @@ test('la configuración se recuerda al cerrar y abrir', T, async () => {
   await page.selectOption('#calidad', 'alta');
   await page.selectOption('#fuente', 'monitor');
   await page.selectOption('#audio', 'no');
+  await page.selectOption('#microfono', 'no');
   await page.selectOption('#fps', '60');
   const guardada = await esperar(async () => {
     const { config } = await ext.sw.evaluate(() => chrome.storage.local.get('config'));
     return config?.calidad === 'alta' && config?.fps === 60 && config;
   }, { que: 'la configuración guardada' });
-  assert.deepEqual(guardada, { fuente: 'monitor', audio: false, calidad: 'alta', fps: 60 });
+  assert.deepEqual(guardada, { fuente: 'monitor', audio: false, microfono: false, calidad: 'alta', fps: 60 });
   await page.close();
 
   page = await abrirPopup();
   assert.equal(await page.inputValue('#calidad'), 'alta');
   assert.equal(await page.inputValue('#fuente'), 'monitor');
   assert.equal(await page.inputValue('#audio'), 'no');
+  assert.equal(await page.inputValue('#microfono'), 'no');
   assert.equal(await page.inputValue('#fps'), '60');
   await page.close();
 });
 
 test('una configuración guardada estropeada vuelve a los valores por defecto', T, async () => {
-  await ext.sw.evaluate(() => chrome.storage.local.set({ config: { fuente: 'x', audio: 3, calidad: 'ultra', fps: 24 } }));
+  await ext.sw.evaluate(() => chrome.storage.local.set({ config: { fuente: 'x', audio: 3, microfono: 'quizá', calidad: 'ultra', fps: 24 } }));
   const page = await abrirPopup();
   assert.equal(await page.inputValue('#fuente'), 'browser');
   assert.equal(await page.inputValue('#audio'), 'si');
+  assert.equal(await page.inputValue('#microfono'), 'si');
   assert.equal(await page.inputValue('#calidad'), 'normal');
   assert.equal(await page.inputValue('#fps'), '30');
   await page.close();
@@ -200,6 +204,7 @@ test('Grabar inicia la grabación con la configuración, el título y la pestañ
   const page = await abrirPopup();
   await page.selectOption('#fuente', 'monitor');
   await page.selectOption('#audio', 'no');
+  await page.selectOption('#microfono', 'no');
   await ponerEstado({ ...await base(), error: { codigo: 'linux', detalle: null } });
   await esperar(() => page.isVisible('#mensaje'), { que: 'el error previo' });
 
@@ -211,7 +216,7 @@ test('Grabar inicia la grabación con la configuración, el título y la pestañ
     return s.fase !== 'inactivo' && s;
   }, { timeout: 30000, que: 'que la grabación empiece' });
   assert.ok(['eligiendo', 'cuenta_atras', 'grabando'].includes(e.fase), e.fase);
-  assert.deepEqual(e.config, { fuente: 'monitor', audio: false, calidad: 'normal', fps: 30 });
+  assert.deepEqual(e.config, { fuente: 'monitor', audio: false, microfono: false, calidad: 'normal', fps: 30 });
   // Como página suelta, el popup no tiene activeTab (solo lo da pulsar el icono): el título
   // llega vacío y el orquestador lo acepta; lo que importa es que viaje un texto y la pestaña.
   assert.equal(typeof e.tituloPestana, 'string');
@@ -257,15 +262,27 @@ test('los botones del popup envían pausa, reanudar, detener y cancelar al orque
   await ext.sw.evaluate(() => chrome.offscreen.closeDocument().catch(() => {}));
 });
 
+test('con micrófono y sin permiso, Grabar abre la página del permiso y no graba', T, async () => {
+  const page = await abrirPopup();
+  await page.selectOption('#microfono', 'si');
+  const nueva = ext.ctx.waitForEvent('page', { predicate: (p) => p.url().endsWith('/permiso/permiso.html'), timeout: 10000 });
+  await page.click('#grabar').catch(() => {}); // el popup se cierra durante el clic
+  const permiso = await nueva;
+  await permiso.waitForSelector('#pedir');
+  assert.equal(await permiso.textContent('#pedir'), 'Dar permiso al micrófono');
+  assert.equal((await estadoSw()).fase, 'inactivo');
+  await permiso.close();
+});
+
 test('teclado: Grabar es alcanzable con Tab y los campos tienen etiqueta', T, async () => {
   const page = await abrirPopup();
   const ids = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 7; i++) {
     await page.keyboard.press('Tab');
     ids.push(await page.evaluate(() => document.activeElement.id));
   }
-  assert.deepEqual(ids.slice(0, 5), ['fuente', 'audio', 'calidad', 'fps', 'grabar']);
-  for (const id of ['fuente', 'audio', 'calidad', 'fps']) {
+  assert.deepEqual(ids.slice(0, 6), ['fuente', 'audio', 'microfono', 'calidad', 'fps', 'grabar']);
+  for (const id of ['fuente', 'audio', 'microfono', 'calidad', 'fps']) {
     assert.equal(await page.locator(`label[for="${id}"]`).count(), 1, `etiqueta de ${id}`);
   }
   await page.close();

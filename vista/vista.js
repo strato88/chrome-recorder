@@ -51,6 +51,7 @@ function avisos(sesion, recuperada) {
     lista.push(texto('vistaAvisoReducida', resolucion(sesion.ancho, sesion.alto), resolucion(o.ancho, o.alto)));
   }
   if (codigos.includes('sin_audio')) lista.push(texto('vistaAvisoSinAudio'));
+  if (codigos.includes('sin_microfono')) lista.push(texto('vistaAvisoSinMicrofono'));
   return lista;
 }
 

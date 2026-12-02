@@ -36,7 +36,7 @@ export const A_GRABADORA = Object.freeze({
 export const ERRORES = Object.freeze([
   'cancelado', 'permiso_sistema', 'no_empezar', 'linux', 'sin_mp4', 'sin_espacio', 'grabadora', 'resolucion', 'sin_video',
 ]);
-export const AVISOS = Object.freeze(['sin_audio', 'reducida', 'reintento', 'poco_espacio', 'quedan_5_min']);
+export const AVISOS = Object.freeze(['sin_audio', 'sin_microfono', 'reducida', 'reintento', 'poco_espacio', 'quedan_5_min']);
 
 // Código de error de un fallo al abrir la captura (getDisplayMedia y lo que sigue
 // antes de grabar). `NotAllowedError` es cancelar el selector, salvo que lo diga el

@@ -139,11 +139,11 @@ Cosas que las pruebas automáticas no pueden ver (en ellas no hay una persona pu
 
 - [ ] Windows  [ ] macOS — Graba más de 10 minutos y mira el icono: el tiempo `mm:ss` (5 caracteres) debe leerse entero, sin cortarse. Si Chrome lo corta (p. ej. «12:3»), anótalo con una captura.
 
-### Una grabación real de 60 minutos
+### Una grabación real de 2 horas
 
-- [ ] Windows  [ ] macOS — Graba la pantalla una hora entera (calidad Normal, 30 fotogramas). Comprueba:
+- [ ] Windows  [ ] macOS — Graba la pantalla dos horas enteras (calidad Normal, 30 fotogramas). Comprueba:
   - [ ] A los 55 minutos sale el aviso «Quedan 5 minutos» en el popup y «Quedan 5 min» en la pastilla.
-  - [ ] A los 60 minutos se para sola y la vista previa dice «La grabación se paró sola al llegar a una hora».
+  - [ ] A las 2 horas se para sola y la vista previa dice «La grabación se paró sola al llegar a dos horas».
   - [ ] Guardar funciona con un archivo de varios GB. Ojo: mientras guarda, Chrome escribe una copia temporal (`.crswap`) y la renombra al final, así que hace falta en el disco unas **dos veces** lo que pesa la grabación. Anota el peso y el tiempo que tarda en guardar.
   - [ ] El archivo se abre en QuickTime (macOS) y en el reproductor de Windows, y se puede saltar a mitad y al final (arrastrando la barra) sin que se congele ni se desincronice el sonido. Un MP4 fragmentado largo es donde más fallan.
 
@@ -176,3 +176,9 @@ Cosas que las pruebas automáticas no pueden ver (en ellas no hay una persona pu
 - [ ] Parar en el primer instante (menos de 1 segundo) da «La grabación ha sido demasiado corta» y no deja nada a medias.
 - [ ] Cerrar Chrome grabando y volver a abrirlo enseña «Grabación recuperada», y el archivo guardado se reproduce.
 - [ ] En modo claro y modo oscuro del sistema, el popup y la vista previa se leen bien.
+
+### Micrófono
+
+- [ ] macOS — Primera vez con «Grabar mi voz»: Grabar abre la página del permiso; tras aceptarlo y volver a pulsar Grabar, graba.
+- [ ] macOS — Videollamada de Meet grabando la pestaña: en el MP4 se oye a los demás y a ti, sin eco apreciable (probar con auriculares y con altavoces).
+- [ ] Con el permiso de micrófono denegado: graba igual y avisa «Grabando sin tu voz».

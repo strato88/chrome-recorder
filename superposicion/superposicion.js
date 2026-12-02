@@ -44,6 +44,7 @@
     const codigos = Array.isArray(estado.avisos) ? estado.avisos : [];
     const lista = [];
     if (codigos.includes('sin_audio')) lista.push(texto('superSinSonido'));
+    if (codigos.includes('sin_microfono')) lista.push(texto('superSinMicrofono'));
     if (codigos.includes('poco_espacio')) {
       const min = estado.minutosEspacio;
       lista.push(Number.isInteger(min) && min > 0 ? texto('superPocoEspacio', min) : texto('superPocoEspacioNada'));
