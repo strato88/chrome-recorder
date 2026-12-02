@@ -55,8 +55,16 @@ async function preparar(g) {
   }
   g.ancho = ajustes.width ?? tope.ancho;
   g.alto = ajustes.height ?? tope.alto;
-  const conAudio = stream.getAudioTracks().length > 0;
-  if (g.config.audio && !conAudio) avisar(g, 'sin_audio');
+  const conAudioFuente = stream.getAudioTracks().length > 0;
+  if (g.config.audio && !conAudioFuente) avisar(g, 'sin_audio');
+
+  // Micrófono: tu voz no está en el audio de la pestaña (Meet no te devuelve a ti mismo).
+  if (g.config.microfono) {
+    await abrirMicrofono(g);
+    if (!vigente(g)) return;
+  }
+  g.grabable = mezclar(g, stream);
+  const conAudio = g.grabable.getAudioTracks().length > 0;
 
   const codec = elegirCodec({
     conAudio, plataforma: g.plataforma, permitirOpus: g.permitirOpus, esSoportado: (t) => MediaRecorder.isTypeSupported(t),
@@ -100,6 +108,40 @@ async function preparar(g) {
   });
 }
 
+// Pide el micrófono. El permiso se da antes desde una página visible de la extensión
+// (permiso/permiso.html): el offscreen no puede mostrar el aviso. Si falla, se graba sin él.
+async function abrirMicrofono(g) {
+  try {
+    g.mic = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: false,
+    });
+  } catch (e) {
+    console.warn('Grabadora: sin micrófono', e);
+    avisar(g, 'sin_microfono');
+    return;
+  }
+  if (!vigente(g)) {
+    for (const pista of g.mic.getTracks()) pista.stop();
+    g.mic = null;
+  }
+}
+
+// Stream que graba el MediaRecorder: el vídeo de la captura y, si hay micrófono, un único
+// audio que mezcla el de la fuente y el del micrófono (MediaRecorder solo graba una pista
+// de audio). Sin micrófono, el stream de la captura tal cual.
+function mezclar(g, stream) {
+  const micPistas = g.mic?.getAudioTracks() ?? [];
+  if (micPistas.length === 0) return stream;
+  const fuentePistas = stream.getAudioTracks();
+  g.ctx = new AudioContext({ sampleRate: 48000 });
+  g.ctx.resume().catch(registrar('reanudar el AudioContext'));
+  const destino = g.ctx.createMediaStreamDestination();
+  if (fuentePistas.length > 0) g.ctx.createMediaStreamSource(new MediaStream(fuentePistas)).connect(destino);
+  g.ctx.createMediaStreamSource(new MediaStream(micPistas)).connect(destino);
+  return new MediaStream([...stream.getVideoTracks(), ...destino.stream.getAudioTracks()]);
+}
+
 // Espacio libre en el disco (en modo de prueba, el que diga el arnés).
 async function espacioLibre(g) {
   const prueba = Number(g.limites?.libreBytes);
@@ -122,7 +164,7 @@ function empezarRecorder(g) {
   let rec = null;
   try {
     if (g.pruebaRecorderRoto) throw new Error('Recorder roto (prueba)');
-    rec = new MediaRecorder(g.stream, {
+    rec = new MediaRecorder(g.grabable ?? g.stream, {
       mimeType: g.mime,
       videoBitsPerSecond: bitrateVideo(g.ancho, g.alto, g.config.fps, g.config.calidad),
       audioBitsPerSecond: AUDIO_BPS,

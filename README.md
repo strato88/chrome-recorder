@@ -36,14 +36,14 @@ La extensión se instala sin ningún aviso de permisos.
    - En la pestaña que tenías delante al pulsar Grabar aparece una pastilla flotante con el tiempo, Pausa, Detener y Ocultar. Se puede arrastrar. Si esa pestaña se ve en lo que grabas, la pastilla sale en el vídeo; pulsa **Ocultar** para quitarla (se queda oculta hasta que acabe esa grabación).
    - Desde el popup también ves tiempo, peso y resolución real, y tienes **Pausa** (luego **Reanudar**) y **Detener**.
    - Si pediste audio y Chrome no lo da para esa fuente en tu sistema, la grabación sigue sin sonido y te lo avisa: la pastilla enseña «Sin sonido».
-   - Si en el disco no cabe una hora de grabación, te dice cuántos minutos caben (en la pastilla, «Espacio para … min»). Puedes grabar igualmente.
-   - A los 55 minutos avisa de que quedan 5 («Quedan 5 min» en la pastilla); a los 60 minutos se para sola.
+   - Si en el disco no caben dos horas de grabación, te dice cuántos minutos caben (en la pastilla, «Espacio para … min»). Puedes grabar igualmente.
+   - A 1 h 55 min avisa de que quedan 5 («Quedan 5 min» en la pastilla); a las 2 horas se para sola.
 5. Para parar: **Detener**, el atajo, o el botón «Dejar de compartir» de Chrome. También se para si cierras la pestaña o la ventana que grabas.
 6. Se abre una pestaña con la **vista previa**: el vídeo, su resolución, duración y peso, y el nombre propuesto (`Título_AAAA-MM-DD_HH-MM.mp4`; «Ventana» o «Pantalla» si no era una pestaña). Si grabaste otra pestaña distinta de la que tenías delante, el título no coincidirá: corrígelo al guardar.
    - **Guardar** abre «Guardar como» para elegir carpeta y nombre.
    - **Descartar** pide confirmación y borra la grabación sin posibilidad de recuperarla.
    
-   Si la grabación se redujo de tamaño o salió sin sonido, la vista previa lo dice. También dice por qué acabó si no la paraste tú: porque se llegó a una hora, porque no quedaba espacio o porque algo falló (en los dos últimos casos tienes lo grabado hasta ese momento).
+   Si la grabación se redujo de tamaño o salió sin sonido, la vista previa lo dice. También dice por qué acabó si no la paraste tú: porque se llegó a dos horas, porque no quedaba espacio o porque algo falló (en los dos últimos casos tienes lo grabado hasta ese momento).
 
 **Grabaciones sin guardar.** Lo grabado se va guardando en el disco mientras grabas, y sigue ahí hasta que lo guardes o lo descartes.
 - Si cierras la vista previa sin querer, abre el popup: verás «Tienes 1 grabación sin guardar» y el botón **Abrir**, que vuelve a abrirla.
@@ -72,11 +72,12 @@ El audio del sistema (al grabar una ventana o la pantalla) necesita macOS 14.2 o
 - La pastilla solo aparece en la pestaña que estaba delante al pulsar Grabar, y desaparece si esa pestaña pasa a otro sitio web. No sale en páginas internas de Chrome (`chrome://…`) ni en la tienda de extensiones; en ese caso sigues teniendo el icono y el popup.
 - La barra «Se está compartiendo…» de Chrome no se puede ocultar.
 - La resolución máxima es 4096×2304. Si tu pantalla es mayor (por ejemplo 5K), se graba reducida y la vista previa lo avisa. Este límite se revisará cuando se confirme en equipos reales si el sistema admite más.
-- Una grabación dura como máximo 1 hora.
+- Una grabación dura como máximo 2 horas.
 - Para guardar una grabación muy larga hace falta en el disco unas dos veces lo que pesa: Chrome escribe primero una copia temporal (`.crswap`) y la renombra al acabar.
 - Si paras en el primer instante, puede salir el mensaje «La grabación ha sido demasiado corta: no se ha guardado nada».
 - Cada grabación pesa en el disco; con calidad Normal, 30 fotogramas y pantalla de 1440p, unos 3,5 GB por hora. Si no queda espacio, la grabación se para y conserva lo grabado hasta ahí.
-- Solo se puede grabar una cosa a la vez. Sin micrófono ni mezcla de audios.
+- Solo se puede grabar una cosa a la vez.
+- **Micrófono («Grabar mi voz»):** mezcla tu voz con el audio de la pestaña o del sistema en una sola pista. Hace falta porque en una videollamada (Meet, Teams…) el audio de la pestaña solo trae a los demás, no a ti. La primera vez, al pulsar Grabar se abre una página que pide el permiso de micrófono; acéptalo y vuelve a pulsar Grabar. Si el micrófono no se puede abrir, graba igual sin tu voz y lo avisa. Con altavoces, Chrome cancela el eco; con auriculares el resultado es más limpio.
 
 ## Para desarrolladores
 

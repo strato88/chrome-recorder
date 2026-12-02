@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const zlib = require('node:zlib');
 const { servirRepo, lanzarExtension, dormir, esperar } = require('./util.cjs');
 
-const PANTALLA = { fuente: 'monitor', audio: false, calidad: 'normal', fps: 30 };
+const PANTALLA = { fuente: 'monitor', audio: false, microfono: false, calidad: 'normal', fps: 30 };
 const T = { timeout: 90000 };
 const ID_HOST = 'grabador-mp4-superposicion';
 const ROJO = [0xC8, 0x30, 0x2B];

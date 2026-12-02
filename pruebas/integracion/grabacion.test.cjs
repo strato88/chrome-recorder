@@ -7,7 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { lanzarExtension, ffprobe } = require('./util.cjs');
 
-const PANTALLA = { fuente: 'monitor', audio: false, calidad: 'normal', fps: 30 };
+const PANTALLA = { fuente: 'monitor', audio: false, microfono: false, calidad: 'normal', fps: 30 };
 const T = { timeout: 90000 };
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -233,7 +233,7 @@ test('límites', T, async () => {
   const sesion = await sw.evaluate((id) => self.grabador.almacen.leerSesion(id), inicial.sesionId);
   assert.equal(sesion.motivoFin, 'limite');
   const avisos = await vista.locator('#avisos li').allTextContents();
-  assert.deepEqual(avisos, ['La grabación se paró sola al llegar a una hora']);
+  assert.deepEqual(avisos, ['La grabación se paró sola al llegar a dos horas']);
   const r = await sondear(sw, inicial.sesionId);
   assert.equal(r.video.codec_name, 'h264');
   assert.ok(r.duracion >= 3 && r.duracion <= 7, `duración ${r.duracion}`);
@@ -404,6 +404,21 @@ test('terminado sin vídeo: error solo si ya se estaba grabando', T, async () =>
   assert.equal(e.error, null);
 });
 
+test('micrófono sin permiso: graba igual, sin sonido, y lo avisa', T, async () => {
+  const { sw, ctx } = ext;
+  const inicial = await iniciar(sw, { ...PANTALLA, microfono: true });
+  const grabando = await esperarFase(sw, 'grabando');
+  assert.ok(grabando.avisos.includes('sin_microfono'), JSON.stringify(grabando.avisos));
+  assert.equal(grabando.conAudio, false);
+  await dormir(2000);
+  await aplicar(sw, 'detener');
+  await esperarVista(ctx, inicial.sesionId);
+  const fin = await esperarFase(sw, 'inactivo');
+  assert.equal(fin.error, null);
+  const r = await sondear(sw, inicial.sesionId);
+  assert.equal(r.video.codec_name, 'h264');
+});
+
 // ---------------------------------------------------------------------------
 // Pestaña con audio (otro Chrome: el selector se elige por título)
 // ---------------------------------------------------------------------------
@@ -420,7 +435,7 @@ test('pestaña con audio', T, async () => {
       o.frequency.value = 440; o.connect(c.destination); o.start();
     </script>`);
     await pagina.waitForFunction(() => document.title === 'Prueba');
-    const inicial = await iniciar(sw, { fuente: 'browser', audio: true, calidad: 'normal', fps: 30 });
+    const inicial = await iniciar(sw, { fuente: 'browser', audio: true, microfono: false, calidad: 'normal', fps: 30 });
     const grabando = await esperarFase(sw, 'grabando');
     assert.equal(grabando.conAudio, true);
     assert.ok(!grabando.avisos.includes('sin_audio'));
@@ -432,6 +447,73 @@ test('pestaña con audio', T, async () => {
     assert.equal(r.video.codec_name, 'h264');
     assert.ok(r.audio, 'hay pista de audio');
     assert.equal(r.audio.codec_name, 'opus');
+  } finally {
+    await pestana.cerrar();
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Micrófono (otro Chrome: micrófono falso y permiso concedido)
+// ---------------------------------------------------------------------------
+
+// Micrófono falso de Chrome. El permiso se da al origen de la extensión por CDP, como si
+// se hubiera aceptado en permiso/permiso.html (--use-fake-ui-for-media-stream estropearía
+// la elección automática del selector).
+const MIC_FALSO = ['--use-fake-device-for-media-stream'];
+
+async function permitirMicrofono({ ctx, extId }) {
+  const pagina = await ctx.newPage(); // se deja abierta: al cerrarla, Chrome olvida el permiso
+  const cdp = await ctx.newCDPSession(pagina);
+  await cdp.send('Browser.setPermission', {
+    permission: { name: 'microphone' }, setting: 'granted', origin: `chrome-extension://${extId}`,
+  });
+}
+
+test('pantalla con micrófono: la voz es la pista de audio', T, async () => {
+  const mic = await lanzarExtension({ args: ['--auto-select-desktop-capture-source=Entire screen', ...MIC_FALSO] });
+  try {
+    const { sw, ctx } = mic;
+    await permitirMicrofono(mic);
+    const inicial = await iniciar(sw, { ...PANTALLA, microfono: true });
+    const grabando = await esperarFase(sw, 'grabando');
+    assert.ok(!grabando.avisos.includes('sin_microfono'), JSON.stringify(grabando.avisos));
+    assert.equal(grabando.conAudio, true);
+    await dormir(3000);
+    await aplicar(sw, 'detener');
+    await esperarVista(ctx, inicial.sesionId);
+    await esperarFase(sw, 'inactivo');
+    const r = await sondear(sw, inicial.sesionId);
+    assert.equal(r.video.codec_name, 'h264');
+    assert.ok(r.audio, 'hay pista de audio');
+  } finally {
+    await mic.cerrar();
+  }
+});
+
+test('pestaña con audio y micrófono: una sola pista con la mezcla', T, async () => {
+  const pestana = await lanzarExtension({
+    args: ['--auto-select-tab-capture-source-by-title=Prueba', '--autoplay-policy=no-user-gesture-required', ...MIC_FALSO],
+  });
+  try {
+    const { sw, ctx } = pestana;
+    await permitirMicrofono(pestana);
+    const pagina = await ctx.newPage();
+    await pagina.setContent(`<title>Prueba</title><h1>Prueba</h1><script>
+      const c = new AudioContext(); const o = c.createOscillator();
+      o.frequency.value = 440; o.connect(c.destination); o.start();
+    </script>`);
+    await pagina.waitForFunction(() => document.title === 'Prueba');
+    const inicial = await iniciar(sw, { fuente: 'browser', audio: true, microfono: true, calidad: 'normal', fps: 30 });
+    const grabando = await esperarFase(sw, 'grabando');
+    assert.equal(grabando.conAudio, true);
+    assert.ok(!grabando.avisos.includes('sin_audio'), JSON.stringify(grabando.avisos));
+    assert.ok(!grabando.avisos.includes('sin_microfono'), JSON.stringify(grabando.avisos));
+    await dormir(3000);
+    await aplicar(sw, 'detener');
+    await esperarVista(ctx, inicial.sesionId);
+    await esperarFase(sw, 'inactivo');
+    const r = await sondear(sw, inicial.sesionId);
+    assert.ok(r.audio, 'hay pista de audio');
   } finally {
     await pestana.cerrar();
   }

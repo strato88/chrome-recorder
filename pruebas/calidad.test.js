@@ -9,11 +9,11 @@ import {
 } from '../comun/config.js';
 
 test('constantes de configuracion', () => {
-  assert.deepEqual(CONFIG_DEFECTO, { fuente: 'browser', audio: true, calidad: 'normal', fps: 30 });
+  assert.deepEqual(CONFIG_DEFECTO, { fuente: 'browser', audio: true, microfono: true, calidad: 'normal', fps: 30 });
   assert.equal(TIMESLICE_MS, 2000);
   assert.equal(CUENTA_S, 3);
-  assert.equal(AVISO_MS, 3300000);
-  assert.equal(MAX_MS, 3600000);
+  assert.equal(AVISO_MS, 6900000);
+  assert.equal(MAX_MS, 7200000);
   assert.equal(VIGILANTE_MS, 5000);
   assert.equal(REINTENTO_ANCHO, 1920);
 });

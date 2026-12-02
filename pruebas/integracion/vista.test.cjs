@@ -9,7 +9,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { lanzarExtension, ffprobe, esperar, dormir } = require('./util.cjs');
 
-const PANTALLA = { fuente: 'monitor', audio: false, calidad: 'normal', fps: 30 };
+const PANTALLA = { fuente: 'monitor', audio: false, microfono: false, calidad: 'normal', fps: 30 };
 const T = { timeout: 120000 };
 const NOMBRE = /^Pantalla_\d{4}-\d\d-\d\d_\d\d-\d\d\.mp4$/;
 
@@ -285,11 +285,11 @@ test('avisos de resolución reducida y sin sonido', T, async () => {
   assert.ok(avisos.some((t) => /sin sonido/i.test(t)), JSON.stringify(avisos));
 });
 
-test('por qué acabó: sin espacio, fallo de la grabadora y el límite de una hora', T, async () => {
+test('por qué acabó: sin espacio, fallo de la grabadora y el límite de dos horas', T, async () => {
   const esperado = {
     sin_espacio: 'Te quedaste sin espacio y la grabación se paró: aquí está lo grabado hasta entonces',
     grabadora: 'La grabación se cortó por un fallo: aquí está lo grabado hasta entonces',
-    limite: 'La grabación se paró sola al llegar a una hora',
+    limite: 'La grabación se paró sola al llegar a dos horas',
   };
   for (const [motivoFin, frase] of Object.entries(esperado)) {
     const p = await abrirVista(await clonar(plantilla.id, { motivoFin }));

@@ -31,13 +31,13 @@ Una extensión de Chrome (Manifest V3) que graba una pestaña, una ventana o la 
 | Sistemas | Windows y macOS. En Linux la extensión dice que no está soportada y no graba |
 | Identidad visual | Imagen de Dipesa: azul `#2E86AB`, Outfit + JetBrains Mono empaquetadas, rojo solo para «grabando», claro y oscuro |
 | Fuentes | Pestaña · Ventana · Pantalla completa, **todas a través del selector de Chrome** |
-| Audio | Sin audio, o audio de la pestaña / del sistema. Sin micrófono ni mezcla |
+| Audio | Sin audio, o audio de la pestaña / del sistema; opcionalmente, micrófono mezclado (Web Audio) en una sola pista |
 | Resolución | Nativa, con tope del codificador (reduce manteniendo proporción y avisa) |
 | Fotogramas | Se eligen en el popup: 30 (por defecto) o 60 |
 | Calidad | Normal (por defecto), Alta, Máxima |
 | Formato | MP4 nativo de Chrome (`MediaRecorder`), sin conversión |
 | Acumulación | En el disco, por trozos, dentro de la extensión (recuperable) |
-| Duración máxima | 1 hora: aviso a los 55 min, parada a los 60 |
+| Duración máxima | 2 horas: aviso a 1 h 55 min, parada a las 2 h |
 | Cuenta atrás | 3 segundos, cancelable |
 | Pausa | Sí |
 | Al detener | Vista previa; «Guardar» abre Guardar como; «Descartar» lo borra |
@@ -47,7 +47,7 @@ Una extensión de Chrome (Manifest V3) que graba una pestaña, una ventana o la 
 | Indicador | Insignia en el icono + temporizador en el popup + superposición en la página |
 | Idioma | Castellano (textos en `_locales/es`) |
 
-Quedan fuera: Linux, micrófono, mezcla de audios, cámara, edición, subida a la nube y publicación en la tienda.
+Quedan fuera: Linux, cámara, edición, subida a la nube y publicación en la tienda.
 
 ## 3. Arquitectura
 
@@ -133,7 +133,7 @@ Bitrate de vídeo = ancho × alto × fps × factor (0,07 Normal · 0,10 Alta · 
 ### 4.4 Espacio en disco
 
 - `unlimitedStorage` (quita el tope de IndexedDB; sin aviso al instalar).
-- Antes de empezar, `navigator.storage.estimate()` contra una hora a la calidad elegida; si no cabe, aviso con la duración que sí cabe, y se deja grabar.
+- Antes de empezar, `navigator.storage.estimate()` contra dos horas a la calidad elegida; si no cabe, aviso con la duración que sí cabe, y se deja grabar.
 - Escritura fallida por espacio → se detiene y pasa a la vista previa con lo grabado.
 
 ### 4.5 Recuperación
@@ -181,7 +181,7 @@ Rojo con `mm:ss`; ámbar con `II` en pausa; número en la cuenta atrás; vacía 
 | `activeTab` | Superposición y título de la pestaña activa, solo al pulsar Grabar o el atajo | Ninguno |
 | `scripting` | Inyectar la superposición | Ninguno |
 | `storage` | Configuración y estado de la grabación | Ninguno |
-| `unlimitedStorage` | Grabaciones de hasta una hora en el disco | Ninguno |
+| `unlimitedStorage` | Grabaciones de hasta dos horas en el disco | Ninguno |
 
 Sin permisos de host, sin `tabCapture`, sin `desktopCapture`, sin `downloads`. **La extensión se instala sin ningún aviso de permisos** (según la lista oficial). Política de seguridad por defecto de MV3; sin código remoto, sin WebAssembly, sin dependencias.
 
@@ -201,7 +201,8 @@ Sin permisos de host, sin `tabCapture`, sin `desktopCapture`, sin `downloads`. *
 | Vigilante: no sale nada en 5 s | «No se ha podido grabar a esta resolución; reintentando más pequeño» | §4.1 |
 | Sin espacio | «Te has quedado sin espacio; se ha guardado hasta aquí»; la vista previa también lo dice | Detiene, vista previa |
 | Error de `MediaRecorder` | «La grabación se ha cortado»; la vista previa también lo dice | Conserva trozos, vista previa |
-| Llega a los 60 min | Vista previa: «La grabación se paró sola al llegar a una hora» | Detiene |
+| Llega a las 2 h | Vista previa: «La grabación se paró sola al llegar a dos horas» | Detiene |
+| Micrófono pedido y no se abre | Aviso «Grabando sin tu voz» en popup, pastilla y vista previa | Graba sin micrófono |
 | Se cierra la vista previa sin guardar | Popup: «Tienes N grabación(es) sin guardar» con «Abrir» | §4.5 |
 | La misma grabación en dos pestañas | La segunda: «Esta grabación ya está abierta en otra pestaña» | Candado por sesión (Web Locks) |
 | Chrome se cierra grabando | «Grabación recuperada» al volver | §4.5 |
@@ -245,3 +246,10 @@ chrome-recorder/
 ├── docs/          especificacion.md, fase1-diagnostico.md
 └── README.md      instalación, uso y limitaciones conocidas
 ```
+
+## Micrófono (v0.2.0)
+
+- Opción del popup «Micrófono: No / Grabar mi voz» (por defecto, sí).
+- El documento offscreen no puede mostrar el aviso de permiso. Si falta, Grabar abre `permiso/permiso.html`, que llama a `getUserMedia({audio: true})` una vez; con el permiso dado al origen de la extensión, el offscreen abre el micrófono sin preguntar (comprobado en las pruebas de integración dando el permiso por CDP).
+- El offscreen (motivos `DISPLAY_MEDIA` y `USER_MEDIA`) pide el micrófono con `echoCancellation`, `noiseSuppression` y `autoGainControl`, y mezcla audio de la fuente + micrófono en un `AudioContext` → `MediaStreamDestination`: el MP4 lleva una sola pista de audio.
+- Si el atajo de teclado arranca sin permiso o el micrófono falla, se graba sin él con el aviso `sin_microfono`.
