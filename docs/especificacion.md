@@ -118,12 +118,13 @@ inactivo → eligiendo → cuenta_atras → grabando ⇄ en_pausa → cerrando �
 - **No se pide tamaño.** Sin restricciones Chrome entrega los píxeles físicos (Fase 1 §4). Se lee siempre `getSettings()`.
 - **Tope:** 36 864 macrobloques por fotograma (≈ 9,4 M píxeles, p. ej. 4096×2304; H.264 nivel 5.1/5.2). Por encima (5K) se reduce con `applyConstraints` al mayor tamaño que quepa, proporción mantenida, dimensiones pares, y se avisa. **[F3]** comprobar en Windows y macOS si el codificador del sistema admite más; si lo admite, el tope sube.
 - **Vigilante:** sin primer trozo en 5 s → parar y reintentar una vez a 1920 px de ancho como máximo; si vuelve a fallar, mensaje y fin.
-- **Redimensionar la ventana grabada:** **[F3]** ver qué hace Chrome; lo deseado es mantener el tamaño inicial del vídeo con el contenido escalado.
+- **Redimensionar la ventana grabada:** Chrome sigue grabando a la nueva resolución. Con `avc3` (ver 4.2) el vídeo cambia de tamaño en ese punto y sigue viéndose; con `avc1` se corrompe.
 
 ### 4.2 Códec
 
 Se prueban con `MediaRecorder.isTypeSupported()`, en este orden, y se usa el primero aceptado:
-`video/mp4;codecs="avc1.640034,mp4a.40.2"` → `avc1.4D0034` → `avc1.42E034` → `video/mp4;codecs="avc1,mp4a.40.2"`.
+`video/mp4;codecs="avc3.640034,mp4a.40.2"` → `avc3.4D0034` → `avc3.42E034` → `avc1.640034` → `avc1.4D0034` → `avc1.42E034` → `video/mp4;codecs="avc1,mp4a.40.2"`.
+`avc3` va primero porque guarda la resolución dentro del vídeo: si lo grabado cambia de tamaño a mitad (ventana agrandada), el archivo sigue siendo válido. Con `avc1` todo lo grabado tras el cambio sale corrupto (caso real: grabación de Meet del 8-12-2026).
 Sin audio, los mismos sin `mp4a.40.2`. Si ninguno se acepta: en Linux, «Esta extensión funciona en Windows y macOS»; en otro sistema, «Hace falta Chrome 126 o posterior». Nunca se graba en otro formato a escondidas. **[F3]** confirmar AAC en Windows y macOS.
 
 ### 4.3 Calidad

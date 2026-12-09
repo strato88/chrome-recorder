@@ -2,6 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { elegirCodec } from '../comun/codec.js';
 
+const AAC_AVC3 = [
+  'video/mp4;codecs="avc3.640034,mp4a.40.2"',
+  'video/mp4;codecs="avc3.4D0034,mp4a.40.2"',
+  'video/mp4;codecs="avc3.42E034,mp4a.40.2"',
+];
+
 const AAC = [
   'video/mp4;codecs="avc1.640034,mp4a.40.2"',
   'video/mp4;codecs="avc1.4D0034,mp4a.40.2"',
@@ -9,8 +15,19 @@ const AAC = [
   'video/mp4;codecs="avc1,mp4a.40.2"',
 ];
 
-test('todo soportado, con audio: el primero de la lista AAC', () => {
-  assert.deepEqual(elegirCodec({ conAudio: true, esSoportado: () => true, plataforma: 'win' }), { mime: AAC[0] });
+test('todo soportado, con audio: avc3 High con AAC (aguanta cambios de resolución)', () => {
+  assert.deepEqual(elegirCodec({ conAudio: true, esSoportado: () => true, plataforma: 'win' }), { mime: AAC_AVC3[0] });
+});
+
+test('se prueban todos los avc3 antes que cualquier avc1', () => {
+  const probados = [];
+  elegirCodec({ conAudio: true, esSoportado: (m) => { probados.push(m); return false; }, plataforma: 'mac' });
+  assert.deepEqual(probados, [...AAC_AVC3, ...AAC]);
+});
+
+test('sin avc3: cae a avc1 High con AAC', () => {
+  const r = elegirCodec({ conAudio: true, esSoportado: (m) => !m.includes('avc3'), plataforma: 'mac' });
+  assert.deepEqual(r, { mime: AAC[0] });
 });
 
 test('solo avc1,mp4a.40.2 soportado', () => {
@@ -49,10 +66,10 @@ test('linux con permitirOpus y solo Opus soportado', () => {
     plataforma: 'linux',
     permitirOpus: true,
   });
-  assert.deepEqual(r, { mime: 'video/mp4;codecs="avc1.640034,opus"' });
+  assert.deepEqual(r, { mime: 'video/mp4;codecs="avc3.640034,opus"' });
 });
 
 test('con permitirOpus, los AAC van antes que Opus', () => {
   const r = elegirCodec({ conAudio: true, esSoportado: () => true, plataforma: 'win', permitirOpus: true });
-  assert.deepEqual(r, { mime: AAC[0] });
+  assert.deepEqual(r, { mime: AAC_AVC3[0] });
 });
